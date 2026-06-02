@@ -91,6 +91,7 @@ export default function Financials({
   const [instValue, setInstValue] = useState<number>(0);
   const [instValueStr, setInstValueStr] = useState<string>("0");
   const [instPix, setInstPix] = useState("");
+  const [instQrCode, setInstQrCode] = useState("");
 
   // Pay Installment Mode states
   const [payingInstallmentId, setPayingInstallmentId] = useState<string | null>(null);
@@ -395,6 +396,7 @@ export default function Financials({
       dueDate: instDueDate,
       value: instValue,
       pixCopyPaste: instPix,
+      qrCodeImage: instQrCode || undefined,
       status: 'A Pagar'
     };
 
@@ -416,8 +418,9 @@ export default function Financials({
       setInstDueDate(currentDue.toISOString().split("T")[0]);
     } catch (_) {}
     
-    // Keep value but clear PIX copypaste
+    // Keep value but clear PIX copypaste and QR Code
     setInstPix("");
+    setInstQrCode("");
   };
 
   // Delete Installment
@@ -959,30 +962,47 @@ export default function Financials({
               
               {/* Linked motorcycle card banner */}
               {(() => {
-                const b = motorcycles.find(m => m.reservedByCpf === selectedUser.cpf);
-                if (!b) return null;
-                return (
-                  <div className="bg-zinc-900/30 p-4 rounded-2xl border border-zinc-900 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                      <div className="p-2.5 bg-zinc-950 rounded-xl border border-zinc-850 text-orange-500">
-                        <Bike className="w-5 h-5" />
-                      </div>
-                      <div>
-                        <span className="text-[8px] font-mono font-bold text-zinc-500 block uppercase tracking-widest">VEÍCULO VINCULADO</span>
-                        <p className="text-white text-xs font-bold font-sans mt-0.5">{b.brand} {b.model} ({b.year})</p>
-                      </div>
+                const linkedVehicles = motorcycles.filter(m => m.reservedByCpf === selectedUser.cpf);
+                if (linkedVehicles.length === 0) {
+                  return (
+                    <div className="bg-zinc-900/10 p-4 rounded-2xl border border-zinc-900 text-center">
+                      <p className="text-xs text-zinc-500 font-mono">NENHUM VEÍCULO VINCULADO NO MOMENTO</p>
                     </div>
+                  );
+                }
+                return (
+                  <div className="space-y-3">
+                    <span className="text-[10px] font-mono font-bold text-zinc-400 block uppercase tracking-widest px-1">
+                      VEÍCULOS VINCULADOS ({linkedVehicles.length})
+                    </span>
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                      {linkedVehicles.map(b => (
+                        <div key={b.id} className="bg-zinc-900/30 p-4 rounded-2xl border border-zinc-900 flex flex-col justify-between gap-3">
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="flex items-center gap-3">
+                              <div className="p-2.5 bg-zinc-950 rounded-xl border border-zinc-850 text-orange-500 shrink-0">
+                                <Bike className="w-4 h-4" />
+                              </div>
+                              <div>
+                                <p className="text-white text-xs font-bold font-sans">{b.brand} {b.model}</p>
+                                <span className="text-[9px] text-zinc-500 font-mono block">Ano: {b.year}</span>
+                              </div>
+                            </div>
+                          </div>
 
-                    <div className="flex flex-wrap gap-4 font-mono text-[10px] text-zinc-400">
-                      <div>
-                        Taxa Semanal: <strong className="text-emerald-400 text-xs">R$ {b.weeklyFee || 250}/sem</strong>
-                      </div>
-                      <div>
-                        Entrada/Caução Acordado: <strong className="text-zinc-200">R$ {b.entryFee || 600}</strong>
-                      </div>
-                      <div>
-                        Placa: <strong className="text-orange-500 uppercase">{b.plate}</strong>
-                      </div>
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-t border-zinc-900/40 pt-2.5 font-mono text-[10px] text-zinc-400">
+                            <div>
+                              Placa: <strong className="text-orange-500 uppercase text-xs">{b.plate || "S/PLACA"}</strong>
+                            </div>
+                            <div>
+                              Plano: <strong className="text-emerald-400">R$ {b.weeklyFee || 250}/sem</strong>
+                            </div>
+                            <div>
+                              Caução: <strong className="text-zinc-200">R$ {b.entryFee || 350}</strong>
+                            </div>
+                          </div>
+                        </div>
+                      ))}
                     </div>
                   </div>
                 );
@@ -1052,6 +1072,82 @@ export default function Financials({
                         onChange={(e) => setInstPix(e.target.value)}
                         className="w-full bg-zinc-900/30 border border-zinc-850 text-white rounded-xl p-3 outline-none focus:border-orange-500 text-[10px] font-mono leading-normal resize-none"
                       />
+                    </div>
+
+                    {/* QR Code / Imagem de Cobrança */}
+                    <div className="space-y-1.5">
+                      <label className="text-[9px] text-zinc-500 font-bold uppercase block">Ou Anexe Imagem do QR Code</label>
+                      <div 
+                        onPaste={(e) => {
+                          const items = e.clipboardData?.items;
+                          if (!items) return;
+                          for (let i = 0; i < items.length; i++) {
+                            if (items[i].type.indexOf("image") !== -1) {
+                              const file = items[i].getAsFile();
+                              if (file) {
+                                const reader = new FileReader();
+                                reader.onload = (event) => {
+                                  if (event.target?.result) {
+                                    setInstQrCode(event.target.result as string);
+                                  }
+                                };
+                                reader.readAsDataURL(file);
+                                e.preventDefault();
+                                break;
+                              }
+                            }
+                          }
+                        }}
+                        className="bg-zinc-900/30 border-2 border-dashed border-zinc-850 hover:border-orange-500/50 rounded-xl p-3 text-center transition-all cursor-pointer relative flex flex-col items-center justify-center min-h-[70px]"
+                        onClick={() => {
+                          document.getElementById("inst-qr-picker")?.click();
+                        }}
+                      >
+                        <input 
+                          id="inst-qr-picker"
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            if (e.target.files && e.target.files.length > 0) {
+                              const file = e.target.files[0];
+                              const reader = new FileReader();
+                              reader.onload = (event) => {
+                                if (event.target?.result) {
+                                  setInstQrCode(event.target.result as string);
+                                }
+                              };
+                              reader.readAsDataURL(file);
+                            }
+                          }}
+                        />
+
+                        {instQrCode ? (
+                          <div className="relative group w-full">
+                            <img 
+                              src={instQrCode} 
+                              alt="QR Code" 
+                              className="h-16 mx-auto rounded object-contain border border-zinc-800"
+                              referrerPolicy="no-referrer"
+                            />
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                setInstQrCode("");
+                              }}
+                              className="absolute -top-1.5 -right-1.5 bg-red-650 hover:bg-red-500 text-white rounded-full p-1 text-[8px] font-bold font-mono transition-colors"
+                            >
+                              ✕
+                            </button>
+                          </div>
+                        ) : (
+                          <div className="space-y-1">
+                            <span className="text-[10px] text-zinc-400 font-medium font-mono block">Arraste, Cole (Ctrl+V) ou clique para enviar QR Code</span>
+                            <span className="text-[8px] text-zinc-550 block font-mono">Útil para anexar a imagem do PIX QR Code</span>
+                          </div>
+                        )}
+                      </div>
                     </div>
 
                     <button
@@ -1218,6 +1314,22 @@ export default function Financials({
                                           </>
                                         )}
                                       </button>
+                                    </div>
+                                  )}
+
+                                  {/* QR Code image if present */}
+                                  {inst.qrCodeImage && (
+                                    <div className="bg-zinc-950 p-3 border border-zinc-900 rounded-xl flex items-center gap-3 w-fit">
+                                      <img 
+                                        src={inst.qrCodeImage} 
+                                        alt="Cobranca QR" 
+                                        className="w-14 h-14 object-contain rounded bg-white p-0.5 shrink-0"
+                                        referrerPolicy="no-referrer"
+                                      />
+                                      <div className="text-left font-sans">
+                                        <span className="text-[9px] text-[#00E5FF] font-mono block uppercase">QR Code Registrado</span>
+                                        <span className="text-[9px] text-zinc-500 block leading-tight">Disponível para leitura rápida</span>
+                                      </div>
                                     </div>
                                   )}
 

@@ -27,9 +27,10 @@ interface LoginScreenProps {
   onRegisterUser: (newUser: UserAccount) => void;
   onLoginSuccess: (user: { name: string; cpf: string; role: 'gestor' | 'locatario'; phone?: string }) => void;
   onUpdateUserAccount?: (updatedUser: UserAccount) => void;
+  onBackToLanding?: () => void;
 }
 
-export default function LoginScreen({ registeredUsers, onRegisterUser, onLoginSuccess, onUpdateUserAccount }: LoginScreenProps) {
+export default function LoginScreen({ registeredUsers, onRegisterUser, onLoginSuccess, onUpdateUserAccount, onBackToLanding }: LoginScreenProps) {
   const [role, setRole] = useState<'gestor' | 'locatario'>('locatario');
   const [isRegistering, setIsRegistering] = useState(false);
   const [errorMsg, setErrorMsg] = useState("");
@@ -347,6 +348,17 @@ export default function LoginScreen({ registeredUsers, onRegisterUser, onLoginSu
       <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-orange-950/20 via-black/90 to-[#070708] pointer-events-none z-0"></div>
 
       <div className="w-full max-w-md bg-zinc-950 border border-zinc-900 rounded-3xl overflow-hidden shadow-[0_20px_50px_rgba(0,0,0,0.8)] z-10 p-6 md:p-8 space-y-6 relative">
+        
+        {onBackToLanding && (
+          <button 
+            type="button"
+            onClick={onBackToLanding}
+            id="btn-back-to-landing-login"
+            className="absolute top-4 left-4 min-h-[32px] px-3 rounded-xl bg-orange-500/10 hover:bg-orange-500/20 text-orange-400 border border-orange-500/15 text-[9px] font-bold uppercase tracking-wider cursor-pointer flex items-center justify-center gap-1.5 transition-all active:scale-95"
+          >
+            ← Voltar ao Site
+          </button>
+        )}
         
         {/* Upper Center Section: Brand LOGO and Motorcycle representation */}
         <div className="text-center space-y-2">

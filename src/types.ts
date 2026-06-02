@@ -80,6 +80,7 @@ export interface Installment {
   dueDate: string;
   value: number;
   pixCopyPaste?: string;
+  qrCodeImage?: string;
   status: 'A Pagar' | 'Pago';
   paymentDate?: string;
   paidValue?: number;

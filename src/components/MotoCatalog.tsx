@@ -148,6 +148,7 @@ export default function MotoCatalog({
   const [description, setDescription] = useState("");
   const [image, setImage] = useState("");
   const [status, setStatus] = useState<Motorcycle['status']>("Disponível");
+  const [plate, setPlate] = useState("");
 
   // Requested customizable contract and lease options
   const [entryFee, setEntryFee] = useState<number>(350);
@@ -278,7 +279,8 @@ O contrato é estritamente pessoal e intransferível, não podendo o condutor em
       entryFee: entryFee || 350,
       weeklyFee: weeklyFee || 150,
       weeksCount: weeksCount || 12,
-      contractText: contractText.trim() || templateContract
+      contractText: contractText.trim() || templateContract,
+      plate: plate.toUpperCase().trim()
     };
 
     if (status === 'Alugada' && formCpf) {
@@ -324,7 +326,8 @@ O contrato é estritamente pessoal e intransferível, não podendo o condutor em
       entryFee: entryFee || 350,
       weeklyFee: weeklyFee || 150,
       weeksCount: weeksCount || 12,
-      contractText: contractText.trim() || templateContract
+      contractText: contractText.trim() || templateContract,
+      plate: plate.toUpperCase().trim()
     };
 
     if (status === 'Alugada' && formCpf && editingBike.reservedByCpf !== formCpf) {
@@ -441,6 +444,7 @@ O contrato é estritamente pessoal e intransferível, não podendo o condutor em
     setWeeksCount(m.weeksCount || 12);
     setContractText(m.contractText || "");
     setFormCpf(m.reservedByCpf || "");
+    setPlate(m.plate || "");
   };
 
   const resetForm = () => {
@@ -460,6 +464,7 @@ O contrato é estritamente pessoal e intransferível, não podendo o condutor em
     setContractText("");
     setFileError("");
     setFormCpf("");
+    setPlate("");
   };
 
   // Canvas Drawing Mechanics for Mouse & Finger/Touch
@@ -869,7 +874,7 @@ O contrato é estritamente pessoal e intransferível, não podendo o condutor em
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-4">
+              <div className="grid grid-cols-3 gap-4">
                 <div className="space-y-1">
                   <label className="text-[10px] font-mono text-zinc-400 font-bold uppercase block">ANO FABRICAÇÃO</label>
                   <input
@@ -885,6 +890,16 @@ O contrato é estritamente pessoal e intransferível, não podendo o condutor em
                     type="number"
                     value={km}
                     onChange={(e) => setKm(parseInt(e.target.value) || 0)}
+                    className="w-full bg-zinc-900 border border-zinc-800 focus:border-orange-500 rounded-xl p-2.5 text-xs text-white outline-none font-mono"
+                  />
+                </div>
+                <div className="space-y-1">
+                  <label className="text-[10px] font-mono text-zinc-400 font-bold uppercase block">PLACA DA MOTO</label>
+                  <input
+                    type="text"
+                    value={plate}
+                    onChange={(e) => setPlate(e.target.value.toUpperCase())}
+                    placeholder="Ex: ABC1D23"
                     className="w-full bg-zinc-900 border border-zinc-800 focus:border-orange-500 rounded-xl p-2.5 text-xs text-white outline-none font-mono"
                   />
                 </div>

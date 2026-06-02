@@ -413,6 +413,18 @@ export default function FinanceiroManager({
                           <Calendar className="w-3 h-3 text-zinc-500" />
                           Vencimento: <strong className="text-zinc-200">{formatDateStr(inst.dueDate)}</strong>
                         </p>
+
+                        {inst.qrCodeImage && !isPaid && (
+                          <div className="mt-3 p-2 bg-white rounded-2xl inline-block border border-zinc-200 shadow-[0_4px_16px_rgba(0,0,0,0.1)]">
+                            <img 
+                              src={inst.qrCodeImage} 
+                              alt="QR Code" 
+                              className="w-28 h-28 object-contain rounded-md mx-auto"
+                              referrerPolicy="no-referrer"
+                            />
+                            <span className="text-[8px] text-zinc-500 font-mono text-center block mt-1 font-bold">Escaneie o QR Code para pagar</span>
+                          </div>
+                        )}
                       </div>
                     </div>
 

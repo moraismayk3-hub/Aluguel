@@ -39,6 +39,7 @@ import ChatHub from "./components/ChatHub";
 import DatabaseBrowser from "./components/DatabaseBrowser";
 import TenantHub from "./components/TenantHub";
 import FinanceiroManager from "./components/FinanceiroManager";
+import LandingPage from "./components/LandingPage";
 import { getApiUrl } from "./utils/api";
 
 export default function App() {
@@ -47,6 +48,7 @@ export default function App() {
   const [history, setHistory] = useState<string[]>([]);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [showLandingPage, setShowLandingPage] = useState(true);
 
   const setView = (newView: string) => {
     setViewInternal(prevView => {
@@ -237,6 +239,7 @@ export default function App() {
     setUser(null);
     setHistory([]);
     setViewInternal("dashboard");
+    setShowLandingPage(true);
   };
 
   // Nav items listing depending on user role
@@ -274,12 +277,21 @@ export default function App() {
   }
 
   if (!user) {
+    if (showLandingPage) {
+      return (
+        <LandingPage 
+          motorcycles={state.motorcycles || []} 
+          onEnterPortal={() => setShowLandingPage(false)} 
+        />
+      );
+    }
     return (
       <LoginScreen 
         registeredUsers={state.users || []} 
         onRegisterUser={handleRegisterUser}
         onLoginSuccess={handleLoginSuccess}
         onUpdateUserAccount={handleUpdateUserAccount}
+        onBackToLanding={() => setShowLandingPage(true)}
       />
     );
   }
